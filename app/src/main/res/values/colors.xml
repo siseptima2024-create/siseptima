@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="background">#1B2129</color>
+    <color name="background_gradient_end">#232B36</color>
+    <color name="bubble_top">#2E3947</color>
+    <color name="bubble_bottom">#1E2733</color>
+    <color name="bubble_border">#3A4756</color>
+
+    <color name="copper">#C08552</color>
+    <color name="copper_dim">#8C6440</color>
+
+    <color name="progress_track">#2A3441</color>
+    <color name="progress_fill_start">#1FD1A6</color>
+    <color name="progress_fill_end">#2ED9B8</color>
+
+    <color name="mute_red">#B23B24</color>
+    <color name="mute_red_dim">#8C2E1C</color>
+
+    <color name="listening_green">#7ED321</color>
+
+    <color name="text_primary">#F3EFE9</color>
+    <color name="text_secondary">#B7C0CB</color>
+    <color name="text_muted">#6C7683</color>
+
+    <color name="key_background">#33404F</color>
+    <color name="key_background_special">#26303C</color>
+    <color name="keyboard_background">#161B21</color>
+</resources>

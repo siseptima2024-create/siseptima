@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Siseptima</string>
+    <string name="ime_name">Teclado Siseptima</string>
+
+    <string name="cd_loop">Generar nuevas sugerencias</string>
+    <string name="cd_mute">Silenciar escucha</string>
+    <string name="cd_unmute">Activar escucha</string>
+    <string name="cd_keyboard">Abrir teclado</string>
+    <string name="cd_back">Volver</string>
+    <string name="cd_settings">Ajustes</string>
+    <string name="cd_mic_listening">Escuchando</string>
+
+    <string name="listening_placeholder">Escuchando a tu interlocutor…</string>
+    <string name="no_suggestions_yet">Decí algo o esperá a que Siseptima escuche una frase para sugerir respuestas.</string>
+    <string name="settings_missing_key">Tocá el ícono de ajustes y configurá tu clave de API de Claude para empezar.</string>
+
+    <string name="settings_title">Ajustes de Siseptima</string>
+    <string name="settings_api_key_label">Clave de API de Anthropic (Claude)</string>
+    <string name="settings_api_key_hint">sk-ant-…</string>
+    <string name="settings_profile_label">Instrucciones / perfil del usuario</string>
+    <string name="settings_profile_hint">Contale a Claude quién sos y cómo preferís responder, por ejemplo: \"Soy hipoacúsico, hablo español rioplatense, preferí respuestas cortas y directas\".</string>
+    <string name="settings_save">Guardar</string>
+
+    <string name="typed_input_placeholder">Escribí tu respuesta…</string>
+</resources>
