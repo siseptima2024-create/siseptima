@@ -143,7 +143,7 @@ function render(){
  const c=deck[pos];
  $('app').innerHTML=`
  <div class="scene"><div class="card${flipped?' flip':''}" id="card" style="--c:${c.g.c}">
-  <div class="face front"><small>${c.g.name}</small><h2>Para el enfoque ${esc(c.g.name.toLowerCase())}, ${c.item==='Referentes'?'los':'el'} ${esc(c.item.toLowerCase())}…</h2><p>Tocá para dar vuelta</p></div>
+  <div class="face front"><small>${c.g.name}</small><h2>${c.item==='Referentes'?`Los referentes del enfoque ${esc(c.g.name.toLowerCase())} son…`:`Para el enfoque ${esc(c.g.name.toLowerCase())}, el ${esc(c.item.toLowerCase())}…`}</h2><p>Tocá para dar vuelta</p></div>
   <div class="face back"><h3>${esc(c.title)} <span>${esc(c.g.name.toLowerCase())}</span></h3>
    <p class="ans">${esc(c.ans)}</p></div>
  </div></div>
