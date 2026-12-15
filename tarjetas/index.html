@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Tarjetas de memoria</title>
+<meta name="claude:search" content="Tarjetas de estudio para memorizar 16 conceptos: estudiante, docente, conocimiento y currículum en los enfoques academicista, tecnológico, de la experiencia y de proceso. Se lee el título, se intenta recordar, se da vuelta la tarjeta y se marca si se acertó o no. Funciona como flashcards o fichas de repaso con contador de aciertos.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0e1116);--ink:light-dark(#111,#eef0f3);--soft:light-dark(#f2f3f5,#1a1e25);--line:light-dark(#d9dce1,#2c323c);--mut:light-dark(#5b616b,#9aa1ab);
+--aca:#e6407a;--tec:#0a5cff;--exp:#8fbf00;--pro:#7a2fbf;--ok:#00a05a;--bad:#e6261f}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Figtree,system-ui,sans-serif;overflow-x:clip}
+header{max-width:720px;margin:0 auto;padding:20px 16px 0}
+h1{font-size:clamp(28px,6vw,40px);line-height:1.05;margin:0 0 6px;font-weight:800}
+header p{margin:0;color:var(--mut)}
+main{max-width:720px;margin:0 auto;padding:16px}
+.filters{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
+.chip{border:2px solid var(--line);background:transparent;color:var(--ink);border-radius:999px;padding:8px 14px;font:600 15px Figtree,sans-serif;min-height:44px;cursor:pointer;display:flex;align-items:center;gap:8px}
+.chip i{width:12px;height:12px;border-radius:50%;background:var(--c)}
+.chip[aria-pressed=true]{border-color:var(--ink);background:var(--soft)}
+.bar{height:10px;background:var(--soft);border-radius:99px;overflow:hidden;display:flex}
+.bar span{display:block;height:100%}
+.stats{display:flex;justify-content:space-between;gap:12px;margin:8px 0 16px;color:var(--mut);font-weight:600}
+.stats b{color:var(--ink)}
+.scene{perspective:1200px;height:min(58vh,420px);margin-bottom:16px}
+.card{position:relative;width:100%;height:100%;transition:transform .5s;transform-style:preserve-3d;cursor:pointer}
+.card.flip{transform:rotateY(180deg)}
+.face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:20px;padding:24px;display:flex;flex-direction:column}
+.front{background:var(--c);color:#fff;justify-content:center;align-items:center;text-align:center}
+.front small{position:absolute;top:20px;left:24px;font-weight:600;opacity:.85}
+.front h2{font-size:clamp(34px,8vw,56px);line-height:1.05;margin:0;font-weight:800}
+.front p{position:absolute;bottom:20px;margin:0;opacity:.85}
+.back{background:var(--soft);border:3px solid var(--c);transform:rotateY(180deg);gap:10px}
+.back h3{margin:0;font-size:22px;line-height:1.1}
+.back h3 span{color:var(--c)}
+.back textarea{flex:1;width:100%;resize:none;border:2px solid var(--line);border-radius:12px;padding:12px;font:16px/1.5 Figtree,sans-serif;background:var(--bg);color:var(--ink)}
+.back small{color:var(--mut)}
+.actions{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
+.btn{border:0;border-radius:14px;min-height:56px;font:800 18px Figtree,sans-serif;cursor:pointer;color:#fff;background:var(--ink)}
+.btn.flipb{grid-column:1/-1;color:var(--bg)}
+.btn.ok{background:var(--ok)}.btn.bad{background:var(--bad)}
+.btn.ghost{background:transparent;color:var(--ink);border:2px solid var(--line)}
+button:focus-visible,textarea:focus-visible{outline:3px solid var(--tec);outline-offset:2px}
+.done{text-align:center;padding:30px 10px}
+.done h2{font-size:clamp(32px,7vw,48px);line-height:1.05;margin:0 0 8px}
+.done .actions{margin-top:20px}
+.list{margin-top:18px;display:grid;gap:6px;text-align:start}
+.list div{padding:10px 14px;border-radius:10px;background:var(--soft);border-inline-start:6px solid var(--c);font-weight:600}
+.keys{color:var(--mut);font-size:14px;text-align:center;margin-top:14px}
+@media(prefers-reduced-motion:reduce){.card{transition:none}}
+</style>
+</head>
+<body>
+<header>
+<h1>Tarjetas de memoria</h1>
+<p>Leé el título, intentá recordar qué es, dalo vuelta y marcá si acertaste.</p>
+</header>
+<main>
+<div class="filters" id="filters"></div>
+<div class="bar" id="bar"></div>
+<div class="stats" id="stats"></div>
+<div id="app"></div>
+<p class="keys">Atajos: espacio para dar vuelta · ← o 1 mal · → o 2 bien</p>
+</main>
+<script>
+{
+const GROUPS=[
+ {id:'aca',name:'Academicista',c:'var(--aca)'},
+ {id:'tec',name:'Tecnológico',c:'var(--tec)'},
+ {id:'exp',name:'De la experiencia',c:'var(--exp)'},
+ {id:'pro',name:'De proceso',c:'var(--pro)'}
+];
+const ITEMS=['Estudiante','Docente','Conocimiento','Currículum'];
+const CARDS=GROUPS.flatMap(g=>ITEMS.map(i=>({id:g.id+'-'+i.toLowerCase().normalize('NFD').replace(/[^a-z]/g,''),title:i,g})));
+const store={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{}}};
+const notes=store.get('tm-notes',{});
+let active=new Set(store.get('tm-groups',GROUPS.map(g=>g.id)));
+let deck=[],pos=0,res=[],flipped=false;
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+
+function start(list){deck=shuffle([...(list||CARDS.filter(c=>active.has(c.g.id)))]);pos=0;res=[];flipped=false;render()}
+
+function drawFilters(){
+ $('filters').innerHTML=GROUPS.map(g=>`<button class="chip" style="--c:${g.c}" data-g="${g.id}" aria-pressed="${active.has(g.id)}"><i></i>${g.name}</button>`).join('');
+}
+$('filters').addEventListener('click',e=>{
+ const b=e.target.closest('[data-g]');if(!b)return;
+ const id=b.dataset.g;
+ if(active.has(id)){if(active.size>1)active.delete(id)}else active.add(id);
+ store.set('tm-groups',[...active]);drawFilters();start();
+});
+
+function drawStats(){
+ const ok=res.filter(r=>r.ok).length,bad=res.length-ok,n=deck.length||1;
+ $('bar').innerHTML=`<span style="width:${ok/n*100}%;background:var(--ok)"></span><span style="width:${bad/n*100}%;background:var(--bad)"></span>`;
+ $('stats').innerHTML=`<span>Tarjeta <b>${Math.min(pos+1,deck.length)}</b> de <b>${deck.length}</b></span><span><b style="color:var(--ok)">${ok}</b> bien · <b style="color:var(--bad)">${bad}</b> mal</span>`;
+}
+
+function render(){
+ drawStats();
+ if(pos>=deck.length)return finish();
+ const c=deck[pos];
+ $('app').innerHTML=`
+ <div class="scene"><div class="card${flipped?' flip':''}" id="card" style="--c:${c.g.c}">
+  <div class="face front"><small>${c.g.name}</small><h2>${esc(c.title)}<br>${esc(c.g.name.toLowerCase())}</h2><p>Tocá para dar vuelta</p></div>
+  <div class="face back"><h3>${esc(c.title)} <span>${esc(c.g.name.toLowerCase())}</span></h3>
+   <textarea id="note" placeholder="Escribí acá la respuesta (características, definición…). Se guarda sola y la vas a ver cada vez que des vuelta esta tarjeta.">${esc(notes[c.id]||'')}</textarea>
+   <small>Tus apuntes se guardan en este navegador.</small></div>
+ </div></div>
+ <div class="actions">${flipped
+  ?`<button class="btn bad" data-a="bad">✗ Me equivoqué</button><button class="btn ok" data-a="ok">✓ La sabía</button>`
+  :`<button class="btn flipb" data-a="flip">Dar vuelta</button>`}</div>`;
+ $('note').addEventListener('input',e=>{notes[c.id]=e.target.value;store.set('tm-notes',notes)});
+ $('note').addEventListener('click',e=>e.stopPropagation());
+ $('card').addEventListener('click',flip);
+}
+
+function flip(){if(pos>=deck.length)return;flipped=!flipped;render()}
+function mark(ok){if(!flipped||pos>=deck.length)return;res.push({c:deck[pos],ok});pos++;flipped=false;render()}
+
+function finish(){
+ const ok=res.filter(r=>r.ok).length,wrong=res.filter(r=>!r.ok).map(r=>r.c);
+ $('stats').innerHTML=`<span>Terminado</span><span><b style="color:var(--ok)">${ok}</b> bien · <b style="color:var(--bad)">${wrong.length}</b> mal</span>`;
+ $('app').innerHTML=`<div class="done"><h2>${wrong.length?`${ok} de ${res.length}`:'¡Todas bien!'}</h2>
+ <p>${wrong.length?'Repasá las que fallaste hasta sacarlas todas.':'Ya te las sabés. Podés empezar de nuevo para afianzar.'}</p>
+ ${wrong.length?`<div class="list">${wrong.map(c=>`<div style="--c:${c.g.c}">${esc(c.title)} ${esc(c.g.name.toLowerCase())}</div>`).join('')}</div>`:''}
+ <div class="actions">${wrong.length?`<button class="btn bad" data-a="wrong">Repasar falladas (${wrong.length})</button>`:''}<button class="btn ghost" data-a="again" ${wrong.length?'':'style="grid-column:1/-1"'}>Empezar de nuevo</button></div></div>`;
+ finish.wrong=wrong;
+}
+
+$('app').addEventListener('click',e=>{
+ const a=e.target.closest('[data-a]')?.dataset.a;if(!a)return;
+ if(a==='flip')flip();else if(a==='ok')mark(true);else if(a==='bad')mark(false);
+ else if(a==='wrong')start(finish.wrong);else if(a==='again')start();
+});
+document.addEventListener('keydown',e=>{
+ if(e.target.tagName==='TEXTAREA')return;
+ if(e.key===' '||e.key==='Enter'){e.preventDefault();flip()}
+ else if(e.key==='ArrowRight'||e.key==='2')mark(true);
+ else if(e.key==='ArrowLeft'||e.key==='1')mark(false);
+});
+
+drawFilters();start();
+}
+</script>
+</body>
+</html>
