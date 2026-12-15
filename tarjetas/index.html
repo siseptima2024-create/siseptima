@@ -31,7 +31,7 @@ main{max-width:720px;margin:0 auto;padding:16px}
 .face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:20px;padding:24px;display:flex;flex-direction:column}
 .front{background:var(--c);color:#fff;justify-content:center;align-items:center;text-align:center}
 .front small{position:absolute;top:20px;left:24px;font-weight:600;opacity:.85}
-.front h2{font-size:clamp(34px,8vw,56px);line-height:1.05;margin:0;font-weight:800}
+.front h2{font-size:clamp(28px,6.5vw,44px);line-height:1.15;margin:0;font-weight:800}
 .front p{position:absolute;bottom:20px;margin:0;opacity:.85}
 .back{background:var(--soft);border:3px solid var(--c);transform:rotateY(180deg);gap:10px}
 .back h3{margin:0;font-size:22px;line-height:1.1}
@@ -143,7 +143,7 @@ function render(){
  const c=deck[pos];
  $('app').innerHTML=`
  <div class="scene"><div class="card${flipped?' flip':''}" id="card" style="--c:${c.g.c}">
-  <div class="face front"><small>${c.g.name}</small><h2>${esc(c.title)}<br>${c.item==='Referentes'?'del enfoque ':''}${esc(c.g.name.toLowerCase())}</h2><p>Tocá para dar vuelta</p></div>
+  <div class="face front"><small>${c.g.name}</small><h2>Para el enfoque ${esc(c.g.name.toLowerCase())}, ${c.item==='Referentes'?'los':'el'} ${esc(c.item.toLowerCase())}…</h2><p>Tocá para dar vuelta</p></div>
   <div class="face back"><h3>${esc(c.title)} <span>${esc(c.g.name.toLowerCase())}</span></h3>
    <p class="ans">${esc(c.ans)}</p></div>
  </div></div>
