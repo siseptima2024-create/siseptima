@@ -4,12 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Tarjetas de memoria</title>
-<meta name="claude:search" content="Tarjetas de estudio para memorizar 16 conceptos: estudiante, docente, conocimiento y currículum en los enfoques academicista, tecnológico, de la experiencia y de proceso. Se lee el título, se intenta recordar, se da vuelta la tarjeta y se marca si se acertó o no. Funciona como flashcards o fichas de repaso con contador de aciertos.">
+<meta name="claude:search" content="Tarjetas de estudio para memorizar 25 conceptos: docente, estudiante, conocimiento, currículum y referentes de los enfoques academicista, tecnológico, de la experiencia, de proceso y crítico. Se lee el título, se intenta recordar, se da vuelta la tarjeta y se marca si se acertó o no. Funciona como flashcards o fichas de repaso con contador de aciertos.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;800&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#fff,#0e1116);--ink:light-dark(#111,#eef0f3);--soft:light-dark(#f2f3f5,#1a1e25);--line:light-dark(#d9dce1,#2c323c);--mut:light-dark(#5b616b,#9aa1ab);
---aca:#e6407a;--tec:#0a5cff;--exp:#8fbf00;--pro:#7a2fbf;--ok:#00a05a;--bad:#e6261f}
+--aca:#e6407a;--tec:#0a5cff;--exp:#8fbf00;--pro:#7a2fbf;--cri:#e6261f;--ok:#00a05a;--bad:#c2185b}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Figtree,system-ui,sans-serif;overflow-x:clip}
@@ -36,8 +36,7 @@ main{max-width:720px;margin:0 auto;padding:16px}
 .back{background:var(--soft);border:3px solid var(--c);transform:rotateY(180deg);gap:10px}
 .back h3{margin:0;font-size:22px;line-height:1.1}
 .back h3 span{color:var(--c)}
-.back textarea{flex:1;width:100%;resize:none;border:2px solid var(--line);border-radius:12px;padding:12px;font:16px/1.5 Figtree,sans-serif;background:var(--bg);color:var(--ink)}
-.back small{color:var(--mut)}
+.back{justify-content:center}.ans{margin:0;font-size:clamp(19px,4.2vw,26px);line-height:1.35;font-weight:600}
 .actions{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
 .btn{border:0;border-radius:14px;min-height:56px;font:800 18px Figtree,sans-serif;cursor:pointer;color:#fff;background:var(--ink)}
 .btn.flipb{grid-column:1/-1;color:var(--bg)}
@@ -56,10 +55,11 @@ button:focus-visible,textarea:focus-visible{outline:3px solid var(--tec);outline
 <body>
 <header>
 <h1>Tarjetas de memoria</h1>
-<p>Leé el título, intentá recordar qué es, dalo vuelta y marcá si acertaste.</p>
+<p>Leé el título, intentá recordar la respuesta, dala vuelta y marcá si acertaste. Arriba podés elegir qué enfoques y qué filas estudiar.</p>
 </header>
 <main>
 <div class="filters" id="filters"></div>
+<div class="filters" id="rows"></div>
 <div class="bar" id="bar"></div>
 <div class="stats" id="stats"></div>
 <div id="app"></div>
@@ -71,28 +71,64 @@ const GROUPS=[
  {id:'aca',name:'Academicista',c:'var(--aca)'},
  {id:'tec',name:'Tecnológico',c:'var(--tec)'},
  {id:'exp',name:'De la experiencia',c:'var(--exp)'},
- {id:'pro',name:'De proceso',c:'var(--pro)'}
+ {id:'pro',name:'De proceso',c:'var(--pro)'},
+ {id:'cri',name:'Crítico',c:'var(--cri)'}
 ];
-const ITEMS=['Estudiante','Docente','Conocimiento','Currículum'];
-const CARDS=GROUPS.flatMap(g=>ITEMS.map(i=>({id:g.id+'-'+i.toLowerCase().normalize('NFD').replace(/[^a-z]/g,''),title:i,g})));
+const ITEMS=['Docente','Estudiante','Conocimiento','Currículum','Referentes'];
+const A={
+ aca:['Es un erudito, poseedor del conocimiento y transmisor de esos conocimientos.',
+  'Tabula rasa: considerado como un receptor pasivo del conocimiento.',
+  'Saber académico y enciclopedista, sucesor del trivium y el quadrivium.',
+  'Transmisión del saber culto y elaborado, impartido en asignaturas.',
+  'Phenix, Dottrens.'],
+ tec:['Actúa como técnico, implementador de estrategias pedagógicas y evaluador de rendimiento.',
+  'Ejecuta procedimientos y habilidades específicas.',
+  'Está organizado según su utilidad y aplicabilidad para alcanzar resultados predefinidos.',
+  'Conjunto de objetivos sistemáticos y evaluables, centrados en el rendimiento y la eficiencia.',
+  'Bobbitt, Tyler, Taba.'],
+ exp:['Posicionado como facilitador, acompañante y generador de problemas.',
+  'Considerado como un sujeto activo, que construye su propio conocimiento a través de la experiencia.',
+  'Es la experiencia la que regula el proceso de aprendizaje.',
+  'Considerado como un conjunto de experiencias planificadas.',
+  'Dewey, Montessori, Cossettini.'],
+ pro:['Investigador en acción que reflexiona y adapta el currículum en función de las necesidades contextuales. No impone conclusiones.',
+  'Es un participante de la construcción del conocimiento junto con el docente.',
+  'Es práctico y situado, depende del contexto y es resultado de la reflexión sobre la práctica. Es indeterminado.',
+  'Es un proceso continuo de reflexión y adaptación. Hay comunicación entre teoría y práctica.',
+  'Stenhouse, Carr, Kemmis, Grundy.'],
+ cri:['Mediador crítico, que facilita la toma de conciencia y la acción transformadora.',
+  'Es considerado como un agente de cambio social que debe ser empoderado para cuestionar y transformar la realidad.',
+  'Construcción social y política, que debe ser cuestionada y reinterpretada.',
+  'Se enfoca en las estructuras de poder y la transformación social, cuestionando la hegemonía.',
+  'Apple, Giroux, Althusser, Freire.']
+};
+const slug=s=>s.toLowerCase().normalize('NFD').replace(/[^a-z]/g,'');
+const CARDS=GROUPS.flatMap(g=>ITEMS.map((i,k)=>({id:g.id+'-'+slug(i),title:i,item:i,g,ans:A[g.id][k]})));
 const store={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{}}};
-const notes=store.get('tm-notes',{});
-let active=new Set(store.get('tm-groups',GROUPS.map(g=>g.id)));
+let active=new Set(store.get('tm-groups2',GROUPS.map(g=>g.id)));
+let rows=new Set(store.get('tm-rows',ITEMS));
 let deck=[],pos=0,res=[],flipped=false;
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
 const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
 
-function start(list){deck=shuffle([...(list||CARDS.filter(c=>active.has(c.g.id)))]);pos=0;res=[];flipped=false;render()}
+function start(list){deck=shuffle([...(list||CARDS.filter(c=>active.has(c.g.id)&&rows.has(c.item)))]);pos=0;res=[];flipped=false;render()}
 
 function drawFilters(){
  $('filters').innerHTML=GROUPS.map(g=>`<button class="chip" style="--c:${g.c}" data-g="${g.id}" aria-pressed="${active.has(g.id)}"><i></i>${g.name}</button>`).join('');
+ $('rows').innerHTML=ITEMS.map(i=>`<button class="chip" data-r="${i}" aria-pressed="${rows.has(i)}">${i}</button>`).join('');
 }
 $('filters').addEventListener('click',e=>{
  const b=e.target.closest('[data-g]');if(!b)return;
  const id=b.dataset.g;
  if(active.has(id)){if(active.size>1)active.delete(id)}else active.add(id);
- store.set('tm-groups',[...active]);drawFilters();start();
+ store.set('tm-groups2',[...active]);drawFilters();start();
+});
+$('rows').addEventListener('click',e=>{
+ const b=e.target.closest('[data-r]');if(!b)return;
+ const id=b.dataset.r;
+ if(rows.has(id)){if(rows.size>1)rows.delete(id)}else rows.add(id);
+ store.set('tm-rows',[...rows]);drawFilters();start();
 });
 
 function drawStats(){
@@ -107,16 +143,13 @@ function render(){
  const c=deck[pos];
  $('app').innerHTML=`
  <div class="scene"><div class="card${flipped?' flip':''}" id="card" style="--c:${c.g.c}">
-  <div class="face front"><small>${c.g.name}</small><h2>${esc(c.title)}<br>${esc(c.g.name.toLowerCase())}</h2><p>Tocá para dar vuelta</p></div>
+  <div class="face front"><small>${c.g.name}</small><h2>${esc(c.title)}<br>${c.item==='Referentes'?'del enfoque ':''}${esc(c.g.name.toLowerCase())}</h2><p>Tocá para dar vuelta</p></div>
   <div class="face back"><h3>${esc(c.title)} <span>${esc(c.g.name.toLowerCase())}</span></h3>
-   <textarea id="note" placeholder="Escribí acá la respuesta (características, definición…). Se guarda sola y la vas a ver cada vez que des vuelta esta tarjeta.">${esc(notes[c.id]||'')}</textarea>
-   <small>Tus apuntes se guardan en este navegador.</small></div>
+   <p class="ans">${esc(c.ans)}</p></div>
  </div></div>
  <div class="actions">${flipped
   ?`<button class="btn bad" data-a="bad">✗ Me equivoqué</button><button class="btn ok" data-a="ok">✓ La sabía</button>`
   :`<button class="btn flipb" data-a="flip">Dar vuelta</button>`}</div>`;
- $('note').addEventListener('input',e=>{notes[c.id]=e.target.value;store.set('tm-notes',notes)});
- $('note').addEventListener('click',e=>e.stopPropagation());
  $('card').addEventListener('click',flip);
 }
 
